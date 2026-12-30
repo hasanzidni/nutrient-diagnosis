@@ -1,0 +1,10 @@
+# Main packages for the training notebooks, with the versions used in the study (Python 3.13.18)
+tensorflow==2.22.0
+keras==3.15.1
+numpy==2.4.6
+pandas==2.2.3
+scikit-learn==1.6.1
+scipy==1.16.3
+matplotlib==3.10.0
+pillow==13.0.0
+h5py==3.14.0

@@ -1,0 +1,54 @@
+{
+  "time_utc": "20261229_024819_UTC",
+  "plan": 1,
+  "models": [
+    "MobileNet",
+    "ResNet50",
+    "VGG16"
+  ],
+  "configuration": {
+    "IMG_SIZE": 224,
+    "N_FOLD": 5,
+    "SEEDS": [
+      0,
+      1,
+      2
+    ],
+    "EPOCHS": 25,
+    "BATCH": 32,
+    "CROP": 0.03,
+    "CLASS_NAMES": [
+      "-K",
+      "-N",
+      "-P",
+      "FN"
+    ],
+    "TARGET_PER_CLASS": 230,
+    "UNIFORM_FACTOR": 4,
+    "WEIGHTS": "imagenet"
+  },
+  "python": "3.13.18 (main, Oct 26 2026, 15:28:15) [GCC 13.3.0]",
+  "os": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "tensorflow": "2.22.0",
+  "keras": "3.15.1",
+  "numpy": "2.4.6",
+  "tensorflow_build": {
+    "is_cuda_build": "True",
+    "is_rocm_build": "False",
+    "is_tensorrt_build": "False"
+  },
+  "gpu": [
+    {
+      "compute_capability": [
+        7,
+        5
+      ],
+      "device_name": "Tesla T4"
+    }
+  ],
+  "gpu_driver": "580.82.07",
+  "cuda": "13.0",
+  "cpu": "Intel Xeon @ 2.00 GHz, 2 virtual CPUs",
+  "memory": "12 GiB",
+  "colab_release": "release-colab-external-images_20261217-060052_RC01"
+}

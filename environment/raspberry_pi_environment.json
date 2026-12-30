@@ -1,0 +1,36 @@
+{
+  "time": "2026-12-29T14:05:11+07:00",
+  "device": "Raspberry Pi 4 Model B Rev 1.5",
+  "cooling": "Heatsink and two fans",
+  "power_supply": "27 W (5 A)",
+  "cpu": {
+    "model": "Cortex-A72",
+    "cores": 4,
+    "max_MHz": 1800,
+    "min_MHz": 600,
+    "governor": "ondemand"
+  },
+  "memory_total_kB": 3885748,
+  "os": "Debian GNU/Linux 13 (trixie), version 13.8",
+  "kernel": "Linux-6.18.65+rpt-rpi-v8-aarch64-with-glibc2.41",
+  "firmware": "Sep 14 2026, a86983925695a7e63166327d7c002d64040ed31d",
+  "python": "3.13.5",
+  "python_packages": [
+    "ai-edge-litert==2.5.0",
+    "backports.strenum==1.2.8",
+    "flatbuffers==26.12.11",
+    "ml_dtypes==0.7.0",
+    "numpy==2.6.0",
+    "protobuf==7.37.1",
+    "tqdm==4.70.2",
+    "typing_extensions==4.16.0"
+  ],
+  "benchmark_settings": {
+    "runs": 200,
+    "threads": [
+      1,
+      4
+    ],
+    "pause_s": 20
+  }
+}
