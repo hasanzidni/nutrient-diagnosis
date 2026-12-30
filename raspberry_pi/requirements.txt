@@ -1,0 +1,4 @@
+# Versions used on the Raspberry Pi 4B (Python 3.13.5). Pillow is needed only by the web app.
+ai-edge-litert==2.5.0
+numpy==2.6.0
+pillow==13.0.0
