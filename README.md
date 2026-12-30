@@ -30,6 +30,8 @@ Nutrient deficiencies in lettuce often produce visible changes in leaf color and
 |---|---|
 | `Lettuce_CV_Quantization_Plan1.ipynb` | Cross-validation, quantization, and model export |
 | `Lettuce_CV_Quantization_Plan2.ipynb` | Comparison of the three class-balancing strategies |
+| `environment/` | Package versions and hardware details for training and testing |
+| `raspberry_pi/` | Web app and benchmark for testing the models on a Raspberry Pi 4B |
 | `Hydroponic_MobileNetV1_TFlite.ipynb` | Earlier version of the MobileNet experiment |
 | `Hydroponic_Resnet50_TFlite.ipynb` | Earlier version of the ResNet50 experiment |
 | `Hydroponic_VGG16_TFlite.ipynb` | Earlier version of the VGG16 experiment |
@@ -53,13 +55,17 @@ FNNPK/
 
 ## Requirements
 
-The current notebooks were developed on Google Colab with a T4 GPU and the following main packages:
+The notebooks were run on Google Colab with a T4 GPU. The main packages are Python 3.13, TensorFlow 2.22.0, Keras 3.15.1, and NumPy 2.4.6. The [`environment`](environment) folder contains the package lists and hardware details for training and for the Raspberry Pi.
 
-- Python 3.13
-- TensorFlow 2.22.0
-- Keras 3.15.1
-- NumPy 2.4.6
-- pandas, scikit-learn, Matplotlib, and Pillow
+Colab already includes the required packages. To run the notebooks on another computer:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install jupyter -r environment/requirements_training.txt
+```
+
+Outside Colab, skip the Google Drive cell and set `IMG_DIR` and `OUT_DIR` to local folders.
 
 ## Usage
 
@@ -68,6 +74,17 @@ The current notebooks were developed on Google Colab with a T4 GPU and the follo
 3. Set `IMG_DIR` to the dataset folder and `OUT_DIR` to a new output folder.
 4. Run all cells.
 5. Repeat the procedure with `Lettuce_CV_Quantization_Plan2.ipynb`, using the same `OUT_DIR`.
+
+## Raspberry Pi test
+
+The [`raspberry_pi`](raspberry_pi) folder contains a browser-based app for testing images and a benchmark for latency, memory use, and temperature. Copy the folder to the Raspberry Pi, add the models exported by the first notebook, and run:
+
+```bash
+bash start_app.sh        # web app
+bash run_benchmark.sh    # benchmark
+```
+
+See [`raspberry_pi/README.md`](raspberry_pi/README.md) for the full instructions. The class and test fold of each dataset image are listed in `raspberry_pi/dataset_folds.csv`.
 
 ## Reproducibility
 
