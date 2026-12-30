@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lettuce Nutrient Test</title>
+<style>
+:root{--text:#1d2a24;--muted:#5c6b63;--line:#d5ddd8;--page:#f4f7f5;--card:#fff;--main:#1f6b45;--soft:#e3efe8;--bad:#b3261e;--warn:#8a5a00}
+@media(prefers-color-scheme:dark){:root{--text:#e6ede9;--muted:#9fb0a7;--line:#33403a;--page:#141a17;--card:#1c2420;--main:#58b586;--soft:#24382e;--bad:#ff8f86;--warn:#e6b450}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--text);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;margin-bottom:16px}
+h1{font-size:1.5rem;margin:0}h2{font-size:1.1rem;margin:0 0 10px}
+.muted{color:var(--muted);font-size:.9rem}
+.device{display:flex;flex-wrap:wrap;gap:4px 16px}.device b{color:var(--text)}
+nav{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px}
+nav button{border:0;border-bottom:3px solid transparent;border-radius:0;padding:10px 16px}
+nav button[aria-selected=true]{border-color:var(--main);color:var(--main);font-weight:600}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px;min-width:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:760px){.two{grid-template-columns:1fr}}
+button,.button{font:inherit;padding:9px 14px;border-radius:7px;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer;display:inline-block;min-height:42px;text-decoration:none}
+button.main{background:var(--main);border-color:var(--main);color:var(--card);font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible,.button:focus-within{outline:3px solid var(--main);outline-offset:2px}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+input[type=number],select{font:inherit;padding:8px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:inherit;min-height:42px}
+input[type=number]{width:90px}
+.row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.list{max-height:300px;overflow:auto;margin:10px 0 0;padding:0;list-style:none}
+.list label{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.list small{margin-left:auto;color:var(--muted);white-space:nowrap}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;max-height:300px;overflow:auto;margin-top:10px}
+.gallery img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;display:block}
+.gallery span{font-size:.72rem;color:var(--muted);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+progress{width:100%;height:10px;accent-color:var(--main);margin-top:12px}
+.message{margin-top:10px}.message.bad{color:var(--bad)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:.85rem;color:var(--muted);font-weight:600}.n{text-align:right}
+td img{width:56px;height:56px;object-fit:cover;border-radius:6px;display:block}
+.good{color:var(--main)}.bad{color:var(--bad)}.warn{color:var(--warn)}.strong{font-weight:700}
+.bars{display:grid;grid-template-columns:max-content 1fr max-content;gap:6px 12px;align-items:center;margin:0 0 16px;font-size:.9rem}
+.bars i{display:block;height:16px;border-radius:0 4px 4px 0;background:var(--main);min-width:2px}
+.bars span:nth-child(3n){font-variant-numeric:tabular-nums}
+pre{max-height:220px;overflow:auto;margin:0;font:13px/1.5 ui-monospace,monospace;white-space:pre-wrap}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Lettuce Nutrient Test</h1>
+  <div class="device muted"><span id="device"></span><span>Temperature <b id="temperature">–</b></span><span>Throttling <b id="throttled">–</b></span></div>
+</header>
+
+<nav role="tablist">
+  <button role="tab" id="tab-app" aria-selected="true">Image test</button>
+  <button role="tab" id="tab-benchmark" aria-selected="false">Benchmark</button>
+</nav>
+
+<div class="two">
+  <section>
+    <h2>1. Models</h2>
+    <div class="row"><label class="button" id="add-model">Upload model<input type="file" id="model-file" accept=".tflite" multiple></label><button id="all">Select all</button></div>
+    <ul class="list" id="models"></ul>
+  </section>
+
+  <section id="images-card">
+    <h2>2. Images <span class="muted" id="image-count"></span></h2>
+    <div class="row">
+      <label class="button">Upload images<input type="file" id="image-file" accept=".png,.jpg,.jpeg,.webp,.bmp" multiple></label>
+      <label class="button">Upload folder<input type="file" id="folder-file" webkitdirectory multiple></label>
+      <button id="clear">Clear</button>
+    </div>
+    <div class="gallery" id="gallery"></div>
+  </section>
+
+  <section id="settings-card" hidden>
+    <h2>2. Settings</h2>
+    <p class="row"><label><input type="checkbox" class="threads" value="1" checked> 1 thread</label><label><input type="checkbox" class="threads" value="4" checked> 4 threads</label></p>
+    <p class="row"><label>Inferences per model <input type="number" id="runs" value="200" min="1" max="5000"></label></p>
+    <p class="row"><label>Pause between models (s) <input type="number" id="pause" value="20" min="0" max="600"></label></p>
+    <p class="muted">Uses the test images in test_data.npz. Every test image is run at least once. Close other programs first. For results to be published, run the command-line version with this app closed.</p>
+    <p class="message bad" id="no-data" hidden>test_data.npz was not found. See README.md.</p>
+  </section>
+</div>
+
+<section>
+  <h2>3. Run</h2>
+  <div class="row">
+    <span id="test-settings" class="row"><label>Threads <select id="threads"><option>4</option><option>1</option></select></label><label>Repeats per image <input type="number" id="repeats" value="5" min="1" max="500"></label></span>
+    <button class="main" id="start">Start test</button><button id="stop" hidden>Stop</button>
+  </div>
+  <progress id="progress" max="1" value="0" hidden></progress>
+  <div class="message" id="message" role="status"></div>
+</section>
+
+<section id="summary-card" hidden>
+  <h2>Results per model</h2>
+  <div class="bars" id="bars" role="img"></div>
+  <div class="scroll"><table id="summary"></table></div>
+  <p class="muted" id="note"></p>
+  <a class="button" id="download" hidden>Download all logs (.zip)</a>
+</section>
+
+<section id="detail-card" hidden>
+  <h2>Results per image</h2>
+  <div class="scroll"><table id="detail"></table></div>
+  <p class="muted">The model always selects one of the four classes, even for a photograph that does not show lettuce. The percentage is the model output, not a guarantee.</p>
+</section>
+
+<section id="log-card" hidden><h2>Log</h2><pre id="log" tabindex="0"></pre></section>
+<section><h2>Previous runs</h2><div class="row" id="history"></div></section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+const num = (v, d = 1) => v === '' || v == null ? '–' : Number(v).toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d});
+const HEADERS = {'X-Lettuce-App': '1'};
+let mode = 'app', first = true, state = {models: [], images: []}, selected = new Set(), timer = null, shown = '', running = false;
+
+async function request(url, options) {
+  const r = await fetch(url, options), data = await r.json();
+  if (!r.ok) throw Error(data.error || 'Request failed');
+  return data;
+}
+const post = (url, data) => request(url, {method: 'POST', headers: HEADERS, body: JSON.stringify(data || {})});
+function say(text, bad) { $('message').textContent = text; $('message').className = 'message' + (bad ? ' bad' : ''); }
+
+function showDevice(temperature, throttled) {
+  $('temperature').textContent = (temperature || 'not available').replace("'C", ' °C');
+  if (throttled !== undefined) {
+    $('throttled').textContent = !throttled ? 'not available' : throttled === '0x0' ? 'none' : 'detected (' + throttled + ')';
+    $('throttled').className = throttled && throttled !== '0x0' ? 'bad' : '';
+  }
+}
+
+async function refresh() {
+  state = await request('/api/state');
+  $('device').textContent = state.device;
+  showDevice(state.temperature, state.throttled);
+  if (first) { state.models.filter(m => /uint8/.test(m.name)).forEach(m => selected.add(m.path)); first = false; }
+  drawModels();
+  $('image-count').textContent = state.images.length ? '(' + state.images.length + ')' : '';
+  $('gallery').replaceChildren(...state.images.map(i => {
+    const box = el('div'), img = el('img'); img.src = '/thumbnail/' + encodeURIComponent(i.file); img.alt = ''; img.loading = 'lazy';
+    box.title = i.original; box.append(img, el('span', i.file)); return box;
+  }));
+  if (!state.images.length) $('gallery').append(el('span', 'No images yet.', 'muted'));
+  $('no-data').hidden = state.test_data;
+  $('history').replaceChildren(...state.history.map(h => {
+    const t = h.id.replace(/(\d{4})(\d\d)(\d\d)_(\d\d)(\d\d)(\d\d)/, '$1-$2-$3 $4:$5');
+    const a = el('a', (h.kind === 'app' ? 'Image test ' : 'Benchmark ') + t, 'button'); a.href = `/logs/${h.kind}/${h.id}.zip`; return a;
+  }));
+  if (!state.history.length) $('history').append(el('span', 'No runs yet.', 'muted'));
+}
+
+const visibleModels = () => state.models.filter(m => mode === 'app' || !m.uploaded);
+function drawModels() {
+  $('models').replaceChildren(...visibleModels().map(m => {
+    const li = el('li'), label = el('label'), box = el('input'); box.type = 'checkbox'; box.checked = selected.has(m.path);
+    box.onchange = () => box.checked ? selected.add(m.path) : selected.delete(m.path);
+    label.append(box, el('span', m.name), el('small', (m.uploaded ? 'uploaded · ' : '') + num(m.size_MB, 2) + ' MB')); li.append(label); return li;
+  }));
+  if (!visibleModels().length) $('models').append(el('li', 'No models found. Copy the .tflite files to the model folder.', 'muted'));
+}
+
+function setMode(m) {
+  mode = m;
+  for (const k of ['app', 'benchmark']) $('tab-' + k).setAttribute('aria-selected', k === m);
+  $('images-card').hidden = $('test-settings').hidden = $('add-model').hidden = m !== 'app';
+  $('settings-card').hidden = m === 'app';
+  $('start').textContent = m === 'app' ? 'Start test' : 'Start benchmark';
+  drawModels();
+}
+$('tab-app').onclick = () => setMode('app');
+$('tab-benchmark').onclick = () => setMode('benchmark');
+
+async function upload(input) {
+  const files = [...input.files].filter(f => /\.(png|jpe?g|webp|bmp|tflite)$/i.test(f.name));
+  const skipped = input.files.length - files.length, errors = []; let n = 0;
+  $('progress').hidden = false; $('start').disabled = true;
+  for (const f of files) {
+    say(`Uploading ${++n} of ${files.length}: ${f.name}`); $('progress').value = n / files.length;
+    try {
+      const r = await request('/api/upload?name=' + encodeURIComponent(f.webkitRelativePath || f.name), {method: 'POST', headers: HEADERS, body: f});
+      if (r.model) selected.add('uploaded_models/' + r.file);
+    } catch (e) { errors.push(e.message); }
+  }
+  input.value = ''; $('progress').hidden = true; $('start').disabled = running; await refresh();
+  say(errors.length ? errors.join(' ') : `${files.length} files uploaded.` + (skipped ? ` ${skipped} other files were skipped.` : ''), errors.length);
+}
+for (const id of ['model-file', 'image-file', 'folder-file']) $(id).onchange = e => upload(e.target);
+
+$('all').onclick = () => {
+  const m = visibleModels(), every = m.every(x => selected.has(x.path));
+  m.forEach(x => every ? selected.delete(x.path) : selected.add(x.path)); drawModels();
+};
+$('clear').onclick = async () => { try { await post('/api/clear'); await refresh(); say('Image list cleared. Copies in the logs are kept.'); } catch (e) { say(e.message, true); } };
+$('stop').onclick = () => post('/api/stop');
+$('start').onclick = async () => {
+  const models = visibleModels().map(m => m.path).filter(p => selected.has(p));
+  try {
+    if (mode === 'app') await post('/api/test', {models, threads: $('threads').value, repeats: $('repeats').value});
+    else await post('/api/benchmark', {models, runs: $('runs').value, pause: $('pause').value, threads: [...document.querySelectorAll('.threads:checked')].map(c => +c.value)});
+    follow();
+  } catch (e) { say(e.message, true); }
+};
+
+function tableHead(table, columns) { const tr = el('tr'); columns.forEach(([t, c]) => tr.append(el('th', t, c))); table.replaceChildren(tr); }
+
+function draw(job) {
+  $('summary-card').hidden = !job.summary.length; $('detail-card').hidden = !job.images.length; $('log-card').hidden = !job.log.length;
+  const name = r => r.model + (job.kind === 'benchmark' ? `, ${r.thread} thread${r.thread > 1 ? 's' : ''}` : '');
+  const top = Math.max(...job.summary.map(r => +r.median_ms));
+  $('bars').replaceChildren(...job.summary.flatMap(r => { const bar = el('i'); bar.style.width = 100 * r.median_ms / top + '%'; return [el('span', name(r)), bar, el('span', num(r.median_ms) + ' ms')]; }));
+  $('bars').setAttribute('aria-label', 'Median latency: ' + job.summary.map(r => name(r) + ' ' + num(r.median_ms) + ' ms').join(', '));
+  tableHead($('summary'), [['Model'], ['Median (ms)', 'n'], ['Mean (ms)', 'n'], ['Images/s', 'n'], ['Peak memory (MiB)', 'n'], ['Size (MB)', 'n'], ['Accuracy', 'n'],
+    ...(job.kind === 'benchmark' ? [['Same as Colab', 'n']] : []), ['Temperature', 'n'], ['Throttled', 'n']]);
+  job.summary.forEach(r => {
+    const tr = el('tr'), acc = r.accuracy === '' ? '–' : num(r.accuracy * 100) + '%' + (r.n_labeled ? ` (${r.n_correct}/${r.n_labeled})` : '');
+    tr.append(el('td', name(r), 'strong'), el('td', num(r.median_ms), 'n'), el('td', num(r.mean_ms), 'n'), el('td', num(r.fps), 'n'), el('td', num(r.added_peak_RAM_MB), 'n'), el('td', num(r.size_MB, 2), 'n'), el('td', acc, 'n'));
+    if (job.kind === 'benchmark') tr.append(el('td', num(r.agreement_with_colab * 100) + '%', 'n'));
+    tr.append(el('td', (r.temp_end || '–').replace("'C", ' °C'), 'n'), el('td', !r.throttled ? '–' : r.throttled === '0x0' ? 'no' : r.throttled, r.throttled && r.throttled !== '0x0' ? 'n bad' : 'n')); $('summary').append(tr);
+  });
+  $('note').textContent = 'Bars show the median latency. Latency covers inference only, not image loading and resizing.' +
+    (job.images.some(i => i.role === 'training') ? ' Images marked "training image" were used to train the model and do not count toward the accuracy.' : '');
+
+  const models = [...new Set(job.images.map(i => i.model))], images = [...new Set(job.images.map(i => i.image))], cell = new Map(job.images.map(i => [i.model + '\n' + i.image, i]));
+  tableHead($('detail'), [['Image'], ['File'], ['Label'], ...models.map(m => [m])]);
+  images.forEach(file => {
+    const tr = el('tr'), td = el('td'), img = el('img'); img.src = '/thumbnail/' + encodeURIComponent(file); img.alt = ''; img.loading = 'lazy'; img.onerror = () => img.remove(); td.append(img);
+    tr.append(td, el('td', file), el('td', job.images.find(i => i.image === file).label || '–'));
+    models.forEach(m => {
+      const r = cell.get(m + '\n' + file), d = el('td');
+      if (r) {
+        const known = r.correct !== '';
+        d.append(el('div', `${r.prediction} ${num(r.confidence * 100)}%` + (known ? r.correct ? ' ✓' : ' ✗' : ''), 'strong' + (known ? r.correct ? ' good' : ' bad' : '')), el('div', num(r.mean_ms) + ' ms', 'muted'));
+        if (r.role === 'training') d.append(el('div', 'training image', 'muted warn'));
+      }
+      tr.append(d);
+    });
+    $('detail').append(tr);
+  });
+  const log = $('log'), end = log.scrollTop + log.clientHeight > log.scrollHeight - 30; log.textContent = job.log.join('\n'); if (end) log.scrollTop = log.scrollHeight;
+}
+
+async function follow() {
+  clearTimeout(timer); let job;
+  try { job = await request('/api/job'); } catch (e) { say('Connection to the Raspberry Pi was lost. Trying again ...', true); timer = setTimeout(follow, 2000); return; }
+  running = job.status === 'running';
+  $('start').disabled = running; $('stop').hidden = !running; $('progress').hidden = !running;
+  $('progress').value = job.total ? job.done / job.total : 0;
+  if (!job.id) return;
+  const key = job.id + job.log.length + job.status; if (key !== shown) { shown = key; draw(job); }
+  showDevice(job.temperature);
+  if (running) {
+    $('download').hidden = true; say(`Running: ${job.done} of ${job.total} completed`);
+    timer = setTimeout(follow, job.kind === 'benchmark' ? 3000 : 700);       // slow polling keeps the benchmark undisturbed
+  } else {
+    await refresh();
+    const saved = state.history.some(h => h.kind === job.kind && h.id === job.id);
+    $('download').hidden = !saved; $('download').href = `/logs/${job.kind}/${job.id}.zip`;
+    say(job.status[0].toUpperCase() + job.status.slice(1) + '.' + (saved ? ' All logs were saved.' : ''), /failed|errors/.test(job.status));
+  }
+}
+refresh().then(async () => { const j = await request('/api/job'); if (j.kind === 'benchmark') setMode('benchmark'); follow(); }).catch(e => say(e.message, true));
+</script>
+</body>
+</html>
